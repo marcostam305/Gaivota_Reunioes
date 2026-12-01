@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.env
+instance/database.db
+instance/uploads/
+.venv/

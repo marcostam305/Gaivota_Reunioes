@@ -102,7 +102,7 @@
                     {% for f in files %}
                     <div class="card-file">
                         <div>Enviado por <b>{{ f.sender }}</b></div>
-                        <a href="{{ url_for('static', filename='uploads/' + f.filename) }}" download>⬇️ Baixar {{ f.original_name }}</a>
+                        <a href="{{ url_for('download_file', file_id=f.id) }}" download>⬇️ Baixar {{ f.original_name }}</a>
                     </div>
                     {% endfor %}
                 </div>
@@ -140,8 +140,8 @@
 
     <script>
         const socket = io();
-        const roomCode = "{{ meeting.room_code }}";
-        const currentUser = "{{ current_user }}";
+        const roomCode = {{ meeting.room_code|tojson }};
+        const currentUser = {{ current_user|tojson }};
 
         socket.emit('join', { room: roomCode, username: currentUser });
 
@@ -221,7 +221,13 @@
             const list = document.getElementById('chatList');
             const div = document.createElement('div');
             div.className = data.user === 'Sistema' ? 'msg sys' : 'msg';
-            div.innerHTML = data.user === 'Sistema' ? data.msg : `<b>${data.user}:</b> ${data.msg}`;
+            if (data.user === 'Sistema') {
+                div.textContent = data.msg;
+            } else {
+                const sender = document.createElement('b');
+                sender.textContent = `${data.user}: `;
+                div.append(sender, document.createTextNode(data.msg));
+            }
             list.appendChild(div);
             list.scrollTop = list.scrollHeight;
         });
@@ -245,7 +251,15 @@
             const list = document.getElementById('filesList');
             const div = document.createElement('div');
             div.className = 'card-file';
-            div.innerHTML = `<div>Enviado por <b>${data.sender}</b></div><a href="${data.url}" download>⬇️ Baixar ${data.original_name}</a>`;
+            const senderLine = document.createElement('div');
+            senderLine.append('Enviado por ');
+            const sender = document.createElement('b');
+            sender.textContent = data.sender;
+            senderLine.appendChild(sender);
+            const link = document.createElement('a');
+            link.href = data.url;
+            link.textContent = `⬇️ Baixar ${data.original_name}`;
+            div.append(senderLine, link);
             list.prepend(div);
         });
 
@@ -268,7 +282,13 @@
             const div = document.createElement('div');
             div.className = 'card-file';
             div.style.borderLeft = '3px solid #dc2626';
-            div.innerHTML = `<small style="color:#94a3b8;">${data.time}</small><p style="margin:4px 0 0 0;">${data.message}</p>`;
+            const time = document.createElement('small');
+            time.style.color = '#94a3b8';
+            time.textContent = data.time;
+            const message = document.createElement('p');
+            message.style.margin = '4px 0 0 0';
+            message.textContent = data.message;
+            div.append(time, message);
             list.prepend(div);
         });
     </script>
